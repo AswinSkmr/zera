@@ -228,3 +228,6 @@ __marimo__/
 node_modules/
 dist/
 uploads/
+
+.venv/
+__pycache__/
