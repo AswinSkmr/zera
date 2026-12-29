@@ -1,5 +1,9 @@
 from fastapi import FastAPI
+from fastapi import Depends
+from sqlalchemy import text
 
+from app.database import engine
+from app.auth import current_user, require_role
 app = FastAPI(title="Zera API")
 
 
@@ -8,9 +12,7 @@ def health():
     return {"status": "ok"}
 
 
-from sqlalchemy import text
 
-from app.database import engine
 
 
 @app.get("/health/db")
@@ -18,3 +20,21 @@ def health_db():
     with engine.connect() as conn:
         conn.execute(text("select 1"))
     return {"database": "ok"}
+
+
+@app.get("/me")
+def me(user: dict = Depends(current_user)):
+    return {
+        "username": user.get("preferred_username"),
+        "roles": user.get("realm_access", {}).get("roles", []),
+    }
+
+
+@app.get("/doctor-only")
+def doctor_only(user: dict = Depends(require_role("doctor"))):
+    return {"message": "Welcome, doctor"}
+
+
+@app.get("/admin-only")
+def admin_only(user: dict = Depends(require_role("admin"))):
+    return {"message": "Welcome, admin"}
