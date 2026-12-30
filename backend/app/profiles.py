@@ -70,6 +70,7 @@ def get_profile(claims: dict = Depends(current_user)):
         if user is None:
             raise HTTPException(404, "No profile yet")
         return {
+            "user_id": user.user_id,
             "full_name": decrypt(user.full_name, f"users.full_name:{user.user_id}"),
             "role": user.role,
             "status": user.status,
