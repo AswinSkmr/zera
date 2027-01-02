@@ -7,11 +7,13 @@ from app.auth import current_user, require_role
 from app.profiles import router as profile_router
 from app.consents import router as consent_router
 from app.admin import router as admin_router
+from app.records import router as record_router
 
 app = FastAPI(title="Zera API")
 app.include_router(admin_router)
 app.include_router(profile_router)
 app.include_router(consent_router)
+app.include_router(record_router)
 
 
 @app.get("/health")
